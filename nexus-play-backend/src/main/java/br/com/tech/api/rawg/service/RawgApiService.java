@@ -1,16 +1,12 @@
 package br.com.tech.api.rawg.service;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import br.com.tech.api.rawg.model.ImagemJogoRawg;
 import br.com.tech.api.rawg.model.JogoRawg;
-import br.com.tech.api.rawg.model.PaginacaoImagemJogoRawg;
 import br.com.tech.api.rawg.model.PaginacaoJogoRawg;
 
 @Service
@@ -41,18 +37,7 @@ public class RawgApiService {
 		
 		return respostaRawg.getBody();
 	}
-	
-	@Cacheable(value = "jogo-imagens")
-	public List<ImagemJogoRawg> buscarImagensJogoPeloId(int id) {
-		String urlJogos = String.format("/games/%d/screenshots?key=%s", id, apiKey);
-		
-		ResponseEntity<PaginacaoImagemJogoRawg> respostaRawg = restTemplate.getForEntity(urlJogos, PaginacaoImagemJogoRawg.class);
-		
-		PaginacaoImagemJogoRawg imagemRespostaDTO = respostaRawg.getBody();
-		
-		return imagemRespostaDTO.getImagens();
-	}
-	
+
 	public PaginacaoJogoRawg buscarJogoPeloNome(String nomeJogo, int numeroDaPagina, int quantidadeJogosPorPagina) {
 		String urlJogos = String.format("/games?key=%s&search=%s&search_precise=%s&page=%d&page_size=%d", apiKey, nomeJogo, "true", numeroDaPagina, quantidadeJogosPorPagina);
 		

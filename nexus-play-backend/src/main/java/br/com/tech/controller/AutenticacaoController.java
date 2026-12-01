@@ -22,8 +22,8 @@ import br.com.tech.service.UsuarioService;
 @RestController
 @RequestMapping(value = "/auth")
 public class AutenticacaoController {
-	private UsuarioService usuarioService;
-	private AuthenticationManager authenticationManager;
+	private final UsuarioService usuarioService;
+	private final AuthenticationManager authenticationManager;
 
 	public AutenticacaoController(UsuarioService usuarioService, AuthenticationManager authenticationManager) {
 		this.usuarioService = usuarioService;

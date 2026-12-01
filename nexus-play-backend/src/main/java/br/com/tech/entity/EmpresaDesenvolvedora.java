@@ -10,7 +10,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "empresas_desenvolvedoras")
 public class EmpresaDesenvolvedora implements Serializable {
-	private static final long serialVersionUID = 1L;
 
 	@Id
 	private int id;
