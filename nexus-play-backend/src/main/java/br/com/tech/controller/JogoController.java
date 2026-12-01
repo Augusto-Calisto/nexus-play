@@ -1,13 +1,10 @@
 package br.com.tech.controller;
 
+import br.com.tech.dto.request.AdicionarJogoColecoesRequest;
+import br.com.tech.service.JogoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
 import br.com.tech.api.rawg.model.JogoRawg;
 import br.com.tech.api.rawg.model.PaginacaoJogoRawg;
 import br.com.tech.api.rawg.service.RawgApiService;
@@ -16,10 +13,12 @@ import br.com.tech.api.rawg.service.RawgApiService;
 @RequestMapping(value = "/jogos")
 public class JogoController {
 	private final RawgApiService rawgApiService;
+	private final JogoService jogoService;
 	
-	public JogoController(RawgApiService rawgApiService) {
+	public JogoController(RawgApiService rawgApiService, JogoService jogoService) {
 		this.rawgApiService = rawgApiService;
-	}
+        this.jogoService = jogoService;
+    }
 	
 	@GetMapping
 	public ResponseEntity<PaginacaoJogoRawg> buscarTodosJogos(@RequestParam(value="numero-pagina", defaultValue="1", required = true) int numeroDaPagina, @RequestParam(value="quantidade-pagina", defaultValue="10", required = false) int quantidadeJogosPorPagina) {				
@@ -58,5 +57,12 @@ public class JogoController {
 		jogosEncontrados.setTotalPaginas(totalPaginas);
 		
 		return ResponseEntity.status(HttpStatus.OK).body(jogosEncontrados);
+	}
+
+	@PostMapping(value = "/adicionar/colecoes")
+	public ResponseEntity<String> adicionarJogoNasColecoesGamer(@RequestBody AdicionarJogoColecoesRequest jogoColecoes) {
+		jogoService.persistirJogoNasColecoesGamer(jogoColecoes);
+
+		return ResponseEntity.status(HttpStatus.CREATED).body("Jogo adicionado com sucesso na(s) coleção(ões)");
 	}
 }
