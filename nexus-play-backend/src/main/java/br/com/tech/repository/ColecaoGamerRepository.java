@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import br.com.tech.entity.ColecaoGamer;
 
 public interface ColecaoGamerRepository extends JpaRepository<ColecaoGamer, Integer> {
+	List<ColecaoGamer> findByUsuarioIdOrderByNomeAsc(String usuarioId);
 
 	@Query(value ="SELECT cg FROM ColecaoGamer cg WHERE cg.usuario.id = :usuarioId")
 	Page<ColecaoGamer> buscarColecoesUsuarioId(@Param(value = "usuarioId") String usuarioId, Pageable pageable);
