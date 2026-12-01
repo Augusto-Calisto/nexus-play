@@ -17,8 +17,7 @@ import br.com.tech.entity.Modo;
 import br.com.tech.entity.Plataforma;
 
 public class JogoRawg implements Serializable {
-	private static final long serialVersionUID = 1L;
-	
+
 	@JsonAlias(value = "id")
 	private int id;
 	
@@ -107,7 +106,7 @@ public class JogoRawg implements Serializable {
 				this.website = website;
 			}
 		} else {
-			this.website = website;
+			this.website = null;
 		}
 	}
 

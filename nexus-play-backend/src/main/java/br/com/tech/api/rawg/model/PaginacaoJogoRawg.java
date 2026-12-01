@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class PaginacaoJogoRawg implements Serializable {
-    private static final long serialVersionUID = 1L;
     
     @JsonAlias(value = "count")
     @JsonProperty(value = "total")
@@ -25,7 +24,6 @@ public class PaginacaoJogoRawg implements Serializable {
     
     @JsonProperty(value = "totalPaginas")
     private int totalPaginas;
-
 
 	public long getTotalJogos() {
 		return totalJogos;

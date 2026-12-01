@@ -6,7 +6,6 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ImagemJogoRawg implements Serializable {
-    private static final long serialVersionUID = 1L;
     
     @JsonAlias(value = "id")
 	private int id;
