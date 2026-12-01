@@ -1,13 +1,24 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import ModalInfoJogo from "../ModalInfoJogo/ModalInfoJogo";
+import MenuContextoColecoes from "../MenuContextoColecoes/MenuContextoColecoes";
 
-import semImagem from "../../../../assets/sem-imagem.png"
+import semImagem from "../../../../assets/sem-imagem.png";
 import styles from "./CardInfoJogo.module.css";
 
 export default function CardInfoJogo({ jogos }) {
+    const menuRef = useRef(null);
+
     const [jogoSelecionado, setJogoSelecionado] = useState(null);
     const [mostrarModalInfoJogo, setMostrarModalInfoJogo] = useState(false);
+
+    const abrirMenuContexto = (e, jogoId) => {
+        e.preventDefault(); // Impede o menu de contexto padrão do navegador
+
+        if (menuRef.current) {
+            menuRef.current.show(e, jogoId);
+        }
+    }
 
     const abrirModalInfoJogo = (jogo) => {
         setJogoSelecionado(jogo);
@@ -33,9 +44,14 @@ export default function CardInfoJogo({ jogos }) {
                 onModalFechado={() => setMostrarModalInfoJogo(false)}
             />
 
-            <div className={styles.gameGrid} title="Clique para ver mais informações do jogo">
+            <MenuContextoColecoes
+                ref={menuRef}
+                onFecharMenu={() => menuRef.current.hide()}
+            />
+
+            <div className={styles.gameGrid} title="Clique para ver mais informações do jogo ou clique com botão direito do mouse para adicionar o jogo a uma coleção">
                 {jogos.map((jogo) => (
-                    <div onClick={() => abrirModalInfoJogo(jogo)} id={jogo.id} key={jogo.id} className={styles.gameCard}>
+                    <div onClick={() => abrirModalInfoJogo(jogo)} onContextMenu={(e) => abrirMenuContexto(e, jogo.id)} id={jogo.id} key={jogo.id} className={styles.gameCard}>
                         <div className={styles.gameImageContainer}>
                             <img
                                 src={jogo.urlImagem || semImagem}
@@ -43,8 +59,8 @@ export default function CardInfoJogo({ jogos }) {
                                 className={styles.gameImage}
                             />
                         </div>
-                        
-                        <div className={styles.gameInfo}>                                        
+
+                        <div className={styles.gameInfo}>
                             <h3 className={styles.gameName} title={jogo.nome}>
                                 { jogo.nome }
                             </h3>
