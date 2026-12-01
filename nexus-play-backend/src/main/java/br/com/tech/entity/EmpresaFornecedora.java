@@ -10,12 +10,11 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "lojas_fornecedoras")
 public class EmpresaFornecedora implements Serializable {
-	private static final long serialVersionUID = 1L;
 
 	@Id
 	private Integer id;
 	
-	@Column(unique = true, nullable = false)
+	@Column(nullable = false)
 	private Integer idLoja;
 	
 	@Column(nullable = false)
@@ -27,7 +26,6 @@ public class EmpresaFornecedora implements Serializable {
 	@Column
 	private String urlImagemLoja;
 
-	
 	public Integer getId() {
 		return id;
 	}
