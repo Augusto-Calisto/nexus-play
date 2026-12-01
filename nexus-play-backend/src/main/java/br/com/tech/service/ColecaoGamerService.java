@@ -1,5 +1,6 @@
 package br.com.tech.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -25,6 +26,10 @@ public class ColecaoGamerService {
 	
 	public Page<ColecaoGamer> buscarColecoesGamerUsuario(String usuarioId, Pageable pageable) {
 		return colecaoGamerRepository.buscarColecoesUsuarioId(usuarioId, pageable);
+	}
+	
+	public List<ColecaoGamer> buscarColecaoGamerPertenceJogoIdDoUsuarioId(int idJogo, String idUsuario) {
+		return colecaoGamerRepository.buscarColecoesGamerContemJogoIdUsuarioId(idJogo, idUsuario);
 	}
 	
 	public ColecaoGamer persistirColecao(PersistirColecaoGamer persistirColecao) {

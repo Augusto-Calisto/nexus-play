@@ -56,6 +56,17 @@ public class ColecaoGamerController {
 		return ResponseEntity.status(HttpStatus.OK).body(paginacao);
 	}
 	
+	@GetMapping(value = "/buscar/jogo/{idJogo}/usuario/{idUsuario}")
+	public ResponseEntity<List<ColecaoGamerDTO>> buscarColecoesGamerDoJogoUsuario(@PathVariable(value="idJogo") int jogoId, @PathVariable(value="idUsuario") String usuarioId) {
+		List<ColecaoGamer> colecoes = colecaoGamerService.buscarColecaoGamerPertenceJogoIdDoUsuarioId(jogoId, usuarioId);
+
+		List<ColecaoGamerDTO> colecoesGamerDTO = colecoes.stream()
+														.map(ColecaoGamerMapper::toDTO)
+														.collect(Collectors.toList());
+
+		return ResponseEntity.status(HttpStatus.OK).body(colecoesGamerDTO);
+	}
+	
 	@PostMapping(value = "/criar")
 	public ResponseEntity<String> cadastrarColecaoGamer(@RequestBody PersistirColecaoGamer colecaoGamer) {		
 		ColecaoGamer colecaoGamerCadastrada = colecaoGamerService.persistirColecao(colecaoGamer);
