@@ -12,7 +12,13 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
     if (!modalVisivel || !jogo) return null;
 
     return (
-        <Dialog visible={modalVisivel} onHide={onModalFechado} maximizable>
+        <Dialog
+            visible={modalVisivel}
+            onHide={onModalFechado}
+            maximizable
+            className={styles.dialogInfoJogo}
+            maskClassName={styles.dialogMaskInfoJogo}
+        >
             <div className={styles.modalContentWrapper}>
 
                 {/* Banner Superior com urlImagem e informações principais */}

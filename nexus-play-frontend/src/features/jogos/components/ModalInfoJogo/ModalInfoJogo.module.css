@@ -34,11 +34,10 @@
 }
 
 /* =========================================
-   PRIME REACT DIALOG
-   As regras globais são aplicadas por :global
+   PRIME REACT DIALOG (escopado)
 ========================================= */
 
-:global(.p-dialog) {
+.dialogInfoJogo:global(.p-dialog) {
     background: #121624 !important;
     border: 1px solid rgba(124, 92, 255, 0.28) !important;
     border-radius: 18px !important;
@@ -48,17 +47,17 @@
         0 0 35px rgba(124, 92, 255, 0.09) !important;
 }
 
-:global(.p-dialog-mask) {
+.dialogMaskInfoJogo:global(.p-dialog-mask) {
     padding: 20px;
     background: rgba(5, 7, 14, 0.84) !important;
     backdrop-filter: blur(10px);
 }
 
-:global(.p-dialog .p-dialog-header) {
+.dialogInfoJogo :global(.p-dialog-header) {
     display: none !important;
 }
 
-:global(.p-dialog .p-dialog-content) {
+.dialogInfoJogo :global(.p-dialog-content) {
     padding: 0 !important;
     background: #121624 !important;
     color: #edf0ff !important;
@@ -615,25 +614,25 @@
 ========================================= */
 
 @media (min-width: 901px) {
-    :global(.p-dialog) {
+    .dialogInfoJogo:global(.p-dialog) {
         width: min(780px, calc(100vw - 48px)) !important;
         max-width: 780px !important;
     }
 }
 
 @media (max-width: 600px) {
-    :global(.p-dialog-mask) {
+    .dialogMaskInfoJogo:global(.p-dialog-mask) {
         padding: 10px;
     }
 
-    :global(.p-dialog) {
+    .dialogInfoJogo:global(.p-dialog) {
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
         border-radius: 13px !important;
     }
 
-    :global(.p-dialog .p-dialog-content) {
+    .dialogInfoJogo :global(.p-dialog-content) {
         border-radius: 13px !important;
     }
 
