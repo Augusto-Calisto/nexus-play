@@ -1,0 +1,194 @@
+.dialogContainer {
+    --bg-void: #0a0c14;
+    --bg-panel: #121624;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --accent-primary: #7c5cff;
+    --accent-secondary: #00e5c7;
+    --text-primary: #e9ebf5;
+    --text-muted: #7a8099;
+
+    width: 820px;
+    max-width: 95vw;
+}
+
+/* ---------- Overrides escopados para o Dialog do PrimeReact ---------- */
+.dialogMask:global(.p-dialog-mask) {
+    background: rgba(5, 7, 14, 0.8) !important;
+    backdrop-filter: blur(8px);
+}
+
+.dialogContainer:global(.p-dialog) {
+    background: var(--bg-panel) !important;
+    border: 1px solid rgba(124, 92, 255, 0.28) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65) !important;
+    color: var(--text-primary) !important;
+    overflow: hidden;
+}
+
+.dialogContainer :global(.p-dialog-header) {
+    background: var(--bg-void) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    padding: 1.15rem 1.5rem !important;
+}
+
+.dialogContainer :global(.p-dialog-header-close) {
+    color: var(--text-muted) !important;
+}
+
+.dialogContainer :global(.p-dialog-header-close:hover) {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: var(--text-primary) !important;
+}
+
+.dialogContainer :global(.p-dialog-content) {
+    background: var(--bg-panel) !important;
+    color: var(--text-primary) !important;
+    padding: 1.5rem !important;
+}
+
+.dialogContainer :global(.p-dialog-footer) {
+    background: var(--bg-void) !important;
+    border-top: 1px solid var(--border-subtle) !important;
+    padding: 1rem 1.5rem !important;
+}
+
+.modalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding-right: 0.5rem;
+}
+
+.headerTituloGrupo {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    overflow: hidden;
+}
+
+.headerIcon {
+    font-size: 1.25rem;
+    color: var(--accent-secondary, #00e5c7);
+}
+
+.headerTitle {
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text-primary, #e9ebf5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.totalBadge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-secondary, #00e5c7);
+    background: rgba(0, 229, 199, 0.12);
+    border: 1px solid rgba(0, 229, 199, 0.3);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.loadingContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted, #7a8099);
+}
+
+.emptyContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted, #7a8099);
+    text-align: center;
+}
+
+.emptyIcon {
+    font-size: 2rem;
+    color: var(--accent-primary, #7c5cff);
+    opacity: 0.75;
+}
+
+.jogosGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+    max-height: 60vh;
+    padding: 0.25rem;
+}
+
+.jogoCard {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.jogoCard:hover {
+    border-color: var(--accent-secondary, #00e5c7);
+    transform: translateY(-2px);
+}
+
+.jogoImagemContainer {
+    height: 125px;
+    background: #151928;
+}
+
+.jogoImagem {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.jogoInfo {
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.jogoNome {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary, #e9ebf5);
+    margin: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.jogoMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted, #7a8099);
+}
+
+.jogoRating {
+    color: var(--accent-secondary, #00e5c7);
+    font-weight: 600;
+}
+
+.footerContainer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 0.25rem;
+}

@@ -13,6 +13,7 @@ import { useAxios } from "../../hooks/useAxios";
 import { useAuth } from "../../context/AuthContext";
 
 import ModalColecao from "./components/ModalColecao/ModalColecao";
+import ModalJogosColecao from "./components/ModalJogosColecao/ModalJogosColecao";
 
 import styles from "./Colecao.module.css";
 
@@ -26,6 +27,9 @@ export default function Colecao() {
     const [totalColecoes, setTotalColecoes] = useState(0);
     const [modalAberto, setModalAberto] = useState(false)
     const [colecaoSelecionada, setColecaoSelecionada] = useState(null);
+
+    const [modalJogosAberto, setModalJogosAberto] = useState(false);
+    const [colecaoJogosSelecionada, setColecaoJogosSelecionada] = useState(null);
 
     const [lazyState, setLazyState] = useState({ first: 0, rows: 10, page: 0 });
     const [mostrarOverlay, setMostrarOverlay] = useState(false);
@@ -83,6 +87,11 @@ export default function Colecao() {
     const abrirModalInformacoesColecao = (colecao) => {
         setColecaoSelecionada(colecao);
         setModalAberto(true);
+    }
+
+    const abrirModalJogosColecao = (colecao) => {
+        setColecaoJogosSelecionada(colecao);
+        setModalJogosAberto(true);
     }
     
     const excluirColecao = (colecao) => {
@@ -163,6 +172,26 @@ export default function Colecao() {
                 }}
             />
 
+            <ModalJogosColecao
+                colecao={colecaoJogosSelecionada}
+
+                modalVisivel={modalJogosAberto}
+
+                onError={(mensagemErro) => {
+                    toast.current.show({
+                        severity: "error",
+                        summary: "ERRO",
+                        detail: mensagemErro,
+                        sticky: true
+                    });
+                }}
+
+                onModalFechado={() => {
+                    setColecaoJogosSelecionada(null);
+                    setModalJogosAberto(false);
+                }}
+            />
+
             <div className={styles.containerBotaoCadastrarColecao}>
                 <Button onClick={() => setModalAberto(true)} title="Criar nova coleção">
                     <i className="pi pi-plus"></i>
@@ -203,7 +232,16 @@ export default function Colecao() {
                             <Column 
                                 header="Ações" 
                                 body={(rowData) => (
-                                    <div style={{ display: "flex", gap: "0.5rem" }}>
+                                    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                                        <Button 
+                                            severity="info"
+                                            size="small" 
+                                            onClick={() => abrirModalJogosColecao(rowData)}
+                                            title="Ver jogos da coleção"
+                                        >
+                                            <i className="pi pi-eye"></i> Jogos
+                                        </Button>
+
                                         <Button 
                                             severity="warning"
                                             size="small" 
@@ -221,7 +259,7 @@ export default function Colecao() {
                                         </Button>
                                     </div>
                                 )} 
-                                style={{ width: "20%" }} 
+                                style={{ width: "30%" }} 
                             />
                         </DataTable>
                     </div>
