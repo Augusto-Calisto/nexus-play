@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.tech.dto.request.PersistirColecaoGamer;
 import br.com.tech.dto.response.ColecaoGamerDTO;
+import br.com.tech.dto.response.JogoDTO;
 import br.com.tech.dto.response.PaginacaoColecaoGamer;
 import br.com.tech.entity.ColecaoGamer;
 import br.com.tech.mapper.ColecaoGamerMapper;
@@ -65,6 +66,13 @@ public class ColecaoGamerController {
 														.collect(Collectors.toList());
 
 		return ResponseEntity.status(HttpStatus.OK).body(colecoesGamerDTO);
+	}
+
+	@GetMapping(value = "/{id}/jogos")
+	public ResponseEntity<List<JogoDTO>> buscarJogosDaColecao(@PathVariable(value="id") int colecaoId) {
+		List<JogoDTO> jogos = colecaoGamerService.buscarJogosPorColecaoId(colecaoId);
+
+		return ResponseEntity.status(HttpStatus.OK).body(jogos);
 	}
 	
 	@PostMapping(value = "/criar")

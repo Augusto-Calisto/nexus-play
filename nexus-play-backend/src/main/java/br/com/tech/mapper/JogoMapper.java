@@ -1,10 +1,12 @@
 package br.com.tech.mapper;
 
 import br.com.tech.api.rawg.model.JogoRawg;
+import br.com.tech.dto.response.JogoDTO;
 import br.com.tech.entity.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class JogoMapper {
@@ -131,5 +133,77 @@ public class JogoMapper {
         jogo.setPublicadores(publicadores);
 
         return jogo;
+    }
+
+    public static JogoDTO toDTO(Jogo jogo) {
+        List<JogoDTO.ItemNomeDTO> generos = jogo.getGeneros() != null
+                ? jogo.getGeneros().stream()
+                        .map(g -> new JogoDTO.ItemNomeDTO(g.getId(), g.getNome()))
+                        .toList()
+                : Collections.emptyList();
+
+        List<JogoDTO.ItemNomeDTO> modos = jogo.getModos() != null
+                ? jogo.getModos().stream()
+                        .map(m -> new JogoDTO.ItemNomeDTO(m.getId(), m.getNome()))
+                        .toList()
+                : Collections.emptyList();
+
+        List<JogoDTO.PlataformaItemDTO> plataformas = jogo.getPlataformas() != null
+                ? jogo.getPlataformas().stream()
+                        .map(p -> new JogoDTO.PlataformaItemDTO(new JogoDTO.ItemNomeDTO(p.getId(), p.getNome())))
+                        .toList()
+                : Collections.emptyList();
+
+        List<JogoDTO.ItemNomeDTO> desenvolvedores = jogo.getDesenvolvedores() != null
+                ? jogo.getDesenvolvedores().stream()
+                        .map(d -> new JogoDTO.ItemNomeDTO(d.getId(), d.getNome()))
+                        .toList()
+                : Collections.emptyList();
+
+        List<JogoDTO.ItemNomeDTO> publicadoras = jogo.getPublicadores() != null
+                ? jogo.getPublicadores().stream()
+                        .map(pub -> new JogoDTO.ItemNomeDTO(pub.getId(), pub.getNome()))
+                        .toList()
+                : Collections.emptyList();
+
+        List<JogoDTO.FornecedoraItemDTO> fornecedoras = jogo.getFornecedores() != null
+                ? jogo.getFornecedores().stream()
+                        .map(f -> new JogoDTO.FornecedoraItemDTO(
+                                f.getId(),
+                                new JogoDTO.LojaItemDTO(
+                                        f.getIdLoja() != null ? f.getIdLoja() : 0,
+                                        f.getNome(),
+                                        f.getUrlDominio(),
+                                        f.getUrlImagemLoja()
+                                )
+                        ))
+                        .toList()
+                : Collections.emptyList();
+
+        List<JogoDTO.ImagemItemDTO> imagens = jogo.getImagens() != null
+                ? jogo.getImagens().stream()
+                        .map(img -> new JogoDTO.ImagemItemDTO(img.getId(), img.getUrlImagem()))
+                        .toList()
+                : Collections.emptyList();
+
+        return new JogoDTO(
+                jogo.getId(),
+                jogo.getNome(),
+                jogo.getWebsite(),
+                jogo.getDataLancamento() != null ? jogo.getDataLancamento().toString() : null,
+                jogo.getDescricao(),
+                jogo.getUrlImagem(),
+                jogo.getMedia(),
+                jogo.getTempo(),
+                jogo.getQuantidadeConquistas(),
+                jogo.getQuantidadeAvaliacao(),
+                generos,
+                modos,
+                plataformas,
+                desenvolvedores,
+                publicadoras,
+                fornecedoras,
+                imagens
+        );
     }
 }

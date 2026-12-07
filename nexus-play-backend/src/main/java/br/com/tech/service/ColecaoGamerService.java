@@ -1,5 +1,6 @@
 package br.com.tech.service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,10 +8,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import br.com.tech.dto.request.PersistirColecaoGamer;
+import br.com.tech.dto.response.JogoDTO;
 import br.com.tech.entity.ColecaoGamer;
 import br.com.tech.entity.Usuario;
+import br.com.tech.mapper.JogoMapper;
 import br.com.tech.repository.ColecaoGamerRepository;
 import br.com.tech.repository.UsuarioRepository;
 
@@ -30,6 +34,16 @@ public class ColecaoGamerService {
 	
 	public List<ColecaoGamer> buscarColecaoGamerPertenceJogoIdDoUsuarioId(int idJogo, String idUsuario) {
 		return colecaoGamerRepository.buscarColecoesGamerContemJogoIdUsuarioId(idJogo, idUsuario);
+	}
+
+	@Transactional(readOnly = true)
+	public List<JogoDTO> buscarJogosPorColecaoId(int colecaoId) {
+		ColecaoGamer colecaoGamer = colecaoGamerRepository.findById(colecaoId).orElseThrow();
+
+		return colecaoGamer.getJogos()
+					.stream()
+					.map(JogoMapper::toDTO)
+					.toList();
 	}
 	
 	public ColecaoGamer persistirColecao(PersistirColecaoGamer persistirColecao) {
