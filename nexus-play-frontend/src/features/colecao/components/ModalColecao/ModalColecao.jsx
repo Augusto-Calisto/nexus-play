@@ -12,7 +12,7 @@ import { useAuth } from "../../../../context/AuthContext";
 
 import styles from "./ModalColecao.module.css";
 
-export default function ModalColecao({ modalVisivel=false, colecao=null, onModalFechado, onColecaoPersistida, onError }) {
+export default function ModalColecao({ modalVisivel = false, colecao = null, onModalFechado, onColecaoPersistida, onError }) {
     const { user } = useAuth();
     const { post, put } = useAxios();
 
@@ -25,7 +25,7 @@ export default function ModalColecao({ modalVisivel=false, colecao=null, onModal
         }
     });
 
-    useEffect(() => {        
+    useEffect(() => {
         if (colecao) {
             setValue("idColecao", colecao.id);
 
@@ -39,9 +39,9 @@ export default function ModalColecao({ modalVisivel=false, colecao=null, onModal
         }
     }, [colecao]);
 
-    const persistirColecao = (dados) => {        
+    const persistirColecao = (dados) => {
         const valorIdColecao = dados["idColecao"];
-        
+
         if (valorIdColecao === 0) {
             post("/colecao/criar", dados)
                 .then((response) => {
@@ -50,20 +50,20 @@ export default function ModalColecao({ modalVisivel=false, colecao=null, onModal
                         onColecaoPersistida(response.data);
                     }
                 })
-                .catch((exception) => {                
+                .catch((exception) => {
                     const { erro } = exception.data;
                     onError(erro);
                 })
 
         } else {
             put("/colecao/alterar", dados)
-                .then((response) => {                    
+                .then((response) => {
                     if (response.status === 200) {
                         reset();
                         onColecaoPersistida(response.data);
                     }
                 })
-                .catch((exception) => {                
+                .catch((exception) => {
                     const { erro } = exception.data;
                     onError(erro);
                 })
@@ -76,13 +76,9 @@ export default function ModalColecao({ modalVisivel=false, colecao=null, onModal
     }
 
     return (
-        <Dialog visible={modalVisivel} onHide={fecharModal}>
+        <Dialog header={colecao ? "Alteração" : "Cadastro"} visible={modalVisivel} onHide={fecharModal} className={styles.dialogColecao}>
             <form onSubmit={handleSubmit(persistirColecao)}>
-                <div id="container-titulo-modal">
-                    <h2> { colecao ? "Alteração" : "Cadastro" } </h2>
-                </div>
-
-                <div>
+                <div id="container-input-nome">
                     <label htmlFor="nome">
                         Nome
                     </label>
@@ -93,34 +89,34 @@ export default function ModalColecao({ modalVisivel=false, colecao=null, onModal
                         rules={{ required: "O nome é obrigatório" }}
                         render={({ field }) => (
                             <div>
-                                <InputText 
-                                    id="nome" 
-                                    {...field} 
-                                    placeholder="Nome da coleção" 
+                                <InputText
+                                    id="nome"
+                                    {...field}
+                                    placeholder="Nome da coleção"
                                     className={`${styles.inputNome} ${errors.nome && "border-error"}`}
                                 />
                             </div>
                         )}
                     />
 
-                    { errors.nome && <span className="error-message"> { errors.nome.message } </span> }
+                    {errors.nome && <span className="error-message"> {errors.nome.message} </span>}
                 </div>
 
-                <div className={styles.containerDescricao}>
+                <div id="container-textarea-descricao" className={styles.containerDescricao}>
                     <label htmlFor="descricao">
                         Descrição
                     </label>
-                    
+
                     <Controller
                         name="descricao"
                         control={control}
                         render={({ field }) => (
                             <div>
                                 <InputTextarea
-                                    id="descricao" 
+                                    id="descricao"
                                     {...field}
                                     rows={3}
-                                    placeholder="Breve descrição da coleção..." 
+                                    placeholder="Breve descrição da coleção..."
                                     className={styles.inputTextArea}
                                 />
                             </div>

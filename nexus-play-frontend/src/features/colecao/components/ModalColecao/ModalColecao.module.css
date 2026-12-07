@@ -14,8 +14,14 @@
     width: 100% !important;
 }
 
-/* ---------- Overrides para o Dialog do PrimeReact ---------- */
-:global(.p-dialog) {
+/* ---------- Overrides escopados para o Dialog do PrimeReact ---------- */
+.dialogColecao:global(.p-dialog) {
+    --bg-void: #0a0c14;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --text-primary: #e9ebf5;
+
+    width: 560px;
+    max-width: 95vw;
     background: var(--bg-void) !important;
     border: 1px solid var(--border-subtle) !important;
     border-radius: 12px !important;
@@ -23,11 +29,19 @@
     color: var(--text-primary) !important;
 }
 
-:global(.p-dialog .p-dialog-header) {
+.dialogColecao :global(.p-dialog-header) {
+    background: var(--bg-void) !important;
+    color: var(--text-primary) !important;
     border-bottom: 1px solid var(--border-subtle) !important;
     padding: 1.25rem 1.5rem !important;
 }
 
-:global(.p-dialog .p-dialog-content) {
+.dialogColecao :global(.p-dialog-header-close) {
+    color: var(--text-primary) !important;
+}
+
+.dialogColecao :global(.p-dialog-content) {
+    background: var(--bg-void) !important;
+    color: var(--text-primary) !important;
     padding: 1.5rem !important;
 }
