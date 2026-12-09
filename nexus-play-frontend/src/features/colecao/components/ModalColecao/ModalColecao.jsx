@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 import { Dialog } from "primereact/dialog";
 import { InputText } from "primereact/inputtext";
 import { Button } from "primereact/button";
 import { InputTextarea } from "primereact/inputtextarea";
+
+import Overlay from "../../../../components/Overlay/Overlay";
 
 import { useForm, Controller } from "react-hook-form";
 
@@ -15,6 +17,8 @@ import styles from "./ModalColecao.module.css";
 export default function ModalColecao({ modalVisivel = false, colecao = null, onModalFechado, onColecaoPersistida, onError }) {
     const { user } = useAuth();
     const { post, put } = useAxios();
+
+    const [mostrarOverlay, setMostrarOverlay] = useState(false);
 
     const { control, handleSubmit, reset, setValue, formState: { errors } } = useForm({
         defaultValues: {
@@ -40,6 +44,8 @@ export default function ModalColecao({ modalVisivel = false, colecao = null, onM
     }, [colecao]);
 
     const persistirColecao = (dados) => {
+        setMostrarOverlay(true);
+
         const valorIdColecao = dados["idColecao"];
 
         if (valorIdColecao === 0) {
@@ -54,6 +60,9 @@ export default function ModalColecao({ modalVisivel = false, colecao = null, onM
                     const { erro } = exception.data;
                     onError(erro);
                 })
+                .finally(() => {
+                    setMostrarOverlay(false);
+                })
 
         } else {
             put("/colecao/alterar", dados)
@@ -67,6 +76,9 @@ export default function ModalColecao({ modalVisivel = false, colecao = null, onM
                     const { erro } = exception.data;
                     onError(erro);
                 })
+                .finally(() => {
+                    setMostrarOverlay(false);
+                })
         }
     };
 
@@ -76,71 +88,75 @@ export default function ModalColecao({ modalVisivel = false, colecao = null, onM
     }
 
     return (
-        <Dialog header={colecao ? "Alteração" : "Cadastro"} visible={modalVisivel} onHide={fecharModal} className={styles.dialogColecao}>
-            <form onSubmit={handleSubmit(persistirColecao)}>
-                <div id="container-input-nome">
-                    <label htmlFor="nome">
-                        Nome
-                    </label>
+        <React.Fragment>
+            <Overlay isVisivel={mostrarOverlay} mensagem="Validando dados..." />
 
-                    <Controller
-                        name="nome"
-                        control={control}
-                        rules={{ required: "O nome é obrigatório" }}
-                        render={({ field }) => (
-                            <div>
-                                <InputText
-                                    id="nome"
-                                    {...field}
-                                    placeholder="Nome da coleção"
-                                    className={`${styles.inputNome} ${errors.nome && "border-error"}`}
-                                />
-                            </div>
-                        )}
-                    />
+            <Dialog header={colecao ? "Alteração" : "Cadastro"} visible={modalVisivel} onHide={fecharModal} className={styles.dialogColecao}>
+                <form onSubmit={handleSubmit(persistirColecao)}>
+                    <div id="container-input-nome">
+                        <label htmlFor="nome">
+                            Nome
+                        </label>
 
-                    {errors.nome && <span className="error-message"> {errors.nome.message} </span>}
-                </div>
+                        <Controller
+                            name="nome"
+                            control={control}
+                            rules={{ required: "O nome é obrigatório" }}
+                            render={({ field }) => (
+                                <div>
+                                    <InputText
+                                        id="nome"
+                                        {...field}
+                                        placeholder="Nome da coleção"
+                                        className={`${styles.inputNome} ${errors.nome && "border-error"}`}
+                                    />
+                                </div>
+                            )}
+                        />
 
-                <div id="container-textarea-descricao" className={styles.containerDescricao}>
-                    <label htmlFor="descricao">
-                        Descrição
-                    </label>
+                        {errors.nome && <span className="error-message"> {errors.nome.message} </span>}
+                    </div>
 
-                    <Controller
-                        name="descricao"
-                        control={control}
-                        render={({ field }) => (
-                            <div>
-                                <InputTextarea
-                                    id="descricao"
-                                    {...field}
-                                    rows={3}
-                                    placeholder="Breve descrição da coleção..."
-                                    className={styles.inputTextArea}
-                                />
-                            </div>
-                        )}
-                    />
-                </div>
+                    <div id="container-textarea-descricao" className={styles.containerDescricao}>
+                        <label htmlFor="descricao">
+                            Descrição
+                        </label>
 
-                <div style={{ marginTop: "0.5rem" }}>
-                    <Button
-                        type="submit"
-                        severity={colecao && "warning"}
-                        label={colecao ? "Alterar" : "Cadastrar"}
-                    />
+                        <Controller
+                            name="descricao"
+                            control={control}
+                            render={({ field }) => (
+                                <div>
+                                    <InputTextarea
+                                        id="descricao"
+                                        {...field}
+                                        rows={3}
+                                        placeholder="Breve descrição da coleção..."
+                                        className={styles.inputTextArea}
+                                    />
+                                </div>
+                            )}
+                        />
+                    </div>
 
-                    <Button
-                        type="button"
-                        label="Fechar"
-                        severity="secondary"
-                        onClick={fecharModal}
-                        style={{ flex: 1, marginLeft: 10 }}
-                        title="Clique ou pressione ESC"
-                    />
-                </div>
-            </form>
-        </Dialog>
+                    <div style={{ marginTop: "0.5rem" }}>
+                        <Button
+                            type="submit"
+                            severity={colecao && "warning"}
+                            label={colecao ? "Alterar" : "Cadastrar"}
+                        />
+
+                        <Button
+                            type="button"
+                            label="Fechar"
+                            severity="secondary"
+                            onClick={fecharModal}
+                            style={{ flex: 1, marginLeft: 10 }}
+                            title="Clique ou pressione ESC"
+                        />
+                    </div>
+                </form>
+            </Dialog>
+        </React.Fragment>
     );
 }
