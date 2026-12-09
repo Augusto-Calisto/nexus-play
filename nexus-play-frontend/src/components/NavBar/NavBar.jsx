@@ -9,8 +9,8 @@ import { useAuth } from "../../context/AuthContext";
 import styles from "./NavBar.module.css";
 
 export default function NavBar() {
-    const location = useLocation();    
-    
+    const location = useLocation();
+
     const { user, logout } = useAuth();
     const { nome, username } = user;
 
@@ -31,7 +31,7 @@ export default function NavBar() {
                             </li>
                         </ul>
 
-                        <hr className={styles.menuDivider}/>
+                        <hr className={styles.menuDivider} />
 
                         <button className={styles.logoutButton} onClick={logout} title="Sair da sua sessão">
                             <i className="pi pi-fw pi-sign-out"></i> Sair
@@ -54,7 +54,7 @@ export default function NavBar() {
     return (
         <header className={styles.navbar}>
             <Link to="/home" className={styles.brand}>
-                <div className={styles.brandIcon}>⚡</div>
+                <img src="/logo.png" width={100} height={100} />
 
                 <h1 className={styles.brandLogo}>
                     NEXUS <span className={styles.brandAccent}> PLAY </span>
@@ -64,13 +64,13 @@ export default function NavBar() {
             {/* Centro: Links de Navegação */}
             <ul className={styles.navLinks}>
                 <li>
-                    <Link to="/home" className={`${styles.navLink} ${ location.pathname === "/home" && styles.linkActive }`}>
+                    <Link to="/home" className={`${styles.navLink} ${location.pathname === "/home" && styles.linkActive}`}>
                         Jogos
                     </Link>
                 </li>
 
                 <li>
-                    <Link to="/colecoes" className={`${styles.navLink} ${ location.pathname === "/colecoes" && styles.linkActive }`}>
+                    <Link to="/colecoes" className={`${styles.navLink} ${location.pathname === "/colecoes" && styles.linkActive}`}>
                         Coleções
                     </Link>
                 </li>
@@ -85,14 +85,14 @@ export default function NavBar() {
                 {/* Perfil do Usuário */}
                 <div className={styles.userProfile} onClick={(event) => menuRight.current.toggle(event)}>
                     <div className={styles.userAvatar}>
-                        { getIniciais(nome) }
+                        {getIniciais(nome)}
 
-                        <Menu model={opcoesMenu} ref={menuRight} popupAlignment="right" popup/>
+                        <Menu model={opcoesMenu} ref={menuRight} popupAlignment="right" popup />
                     </div>
 
                     <div className={styles.userDetails}>
                         <span className={styles.userName}>
-                            { username }
+                            {username}
                         </span>
                     </div>
                 </div>

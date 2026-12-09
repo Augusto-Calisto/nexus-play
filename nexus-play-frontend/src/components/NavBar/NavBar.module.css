@@ -2,7 +2,8 @@
 :global(.p-menu.p-component) {
     background: #0a0c14 !important;
     border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08)) !important;
-    padding: 0.5rem !important; /* Ajuste o padding interno geral do menu se desejar */
+    padding: 0.5rem !important;
+    /* Ajuste o padding interno geral do menu se desejar */
     border-radius: 8px !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
 }
@@ -41,7 +42,6 @@
     display: flex;
     align-items: center;
     text-decoration: none;
-    gap: 0.75rem;
 }
 
 .brandIcon {
@@ -90,7 +90,8 @@
     padding: 0.5rem 0;
 }
 
-.navLink:hover, .navLinkActive {
+.navLink:hover,
+.navLinkActive {
     color: var(--text-primary, #e9ebf5);
 }
 
