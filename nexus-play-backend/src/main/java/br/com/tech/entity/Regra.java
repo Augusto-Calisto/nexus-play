@@ -10,7 +10,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "regras")
 public class Regra implements GrantedAuthority {
-	private static final long serialVersionUID = 1L;
 
 	@Id
 	private Integer id;

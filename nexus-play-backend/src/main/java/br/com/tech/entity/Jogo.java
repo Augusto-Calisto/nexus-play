@@ -17,7 +17,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "jogos")
 public class Jogo implements Serializable {
-	private static final long serialVersionUID = 1L;
 	
 	@Id
 	private Integer id;

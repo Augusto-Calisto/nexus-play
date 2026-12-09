@@ -10,7 +10,6 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "modos")
 public class Modo implements Serializable {
-    private static final long serialVersionUID = 1L;
     
     @Id
 	private int id;
