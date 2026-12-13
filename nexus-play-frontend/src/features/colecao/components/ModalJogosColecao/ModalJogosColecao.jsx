@@ -99,6 +99,8 @@ export default function ModalJogosColecao({ modalVisivel = false, colecao = null
                 onHide={fecharModal}
                 header={renderHeader()}
                 footer={renderFooter()}
+                draggable={false}
+                resizable={false}
                 className={styles.dialogContainer}
                 maskClassName={styles.dialogMask}
                 breakpoints={{ "960px": "85vw", "641px": "95vw" }}

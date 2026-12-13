@@ -209,6 +209,8 @@ const MenuContextoColecoes = forwardRef(({ onFecharMenu }, ref) => {
                 visible={modalVisivel}
                 onHide={fecharModal}
                 header={renderHeader()}
+                draggable={false}
+                resizable={false}
                 className={styles.dialogContainer}
                 breakpoints={{ "960px": "75vw", "641px": "90vw" }}
             >
