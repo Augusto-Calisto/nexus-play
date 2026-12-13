@@ -2,6 +2,8 @@ package br.com.tech.filter;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -9,56 +11,71 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import br.com.tech.entity.Usuario;
 import br.com.tech.service.AuthCookieFactory;
 import br.com.tech.service.JwtService;
-import br.com.tech.service.UsuarioService;
+
+import io.jsonwebtoken.Claims;
 
 @Component
 public class JwtCookieAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
-    private final UsuarioService usuarioService;
     private final AuthCookieFactory authCookieFactory;
 
-    public JwtCookieAuthFilter(JwtService jwtService, UsuarioService usuarioService, AuthCookieFactory authCookieFactory) {
+    public JwtCookieAuthFilter(JwtService jwtService, AuthCookieFactory authCookieFactory) {
         this.jwtService = jwtService;
-		this.usuarioService = usuarioService;
-		this.authCookieFactory = authCookieFactory;
+        this.authCookieFactory = authCookieFactory;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+        
+        return 
+            "/auth/login".equals(path) || 
+            "/usuario/cadastrar".equals(path) || 
+            path.startsWith("/oauth2/") || 
+            path.startsWith("/login/oauth2/");
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String token = extrairTokenCookie(request);
-        
-        if(token != null) {
-            try {
-                String email = jwtService.extrairIdentificador(token);
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            String token = extrairTokenCookie(request);
 
-                if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (token != null && !token.isBlank()) {
+                try {
+                    Claims claims = jwtService.tokenExpirado(token);
+                    
+                    String email = claims.getSubject();
 
-                    if (jwtService.tokenValido(token)) {
-                        Usuario usuario = (Usuario) usuarioService.loadUserByUsername(email);
+                    if (email != null && !email.isBlank()) {
+                        Set<String> roles = jwtService.extrairRoles(claims);
 
-                        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(usuario.getEmail(), null, usuario.getAuthorities());
+                        List<SimpleGrantedAuthority> authorities = roles.stream()
+                                .map(SimpleGrantedAuthority::new)
+                                .toList();
+
+                        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(email, null, authorities);
                         
                         authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                        
+
                         SecurityContextHolder.getContext().setAuthentication(authToken);
                     }
+
+                } catch (Exception e) {
+                    SecurityContextHolder.clearContext();
+
+                    // Token inválido/expirado: limpa o cookie e segue sem autenticar (endpoint protegido devolve 401)
+                    response.addHeader(HttpHeaders.SET_COOKIE, authCookieFactory.limpar().toString());
                 }
-                
-            } catch (Exception e) {
-                SecurityContextHolder.clearContext();
-                
-                // token inválido/expirado: segue sem autenticar, o endpoint protegido devolve 401 adiante
-                
-                authCookieFactory.limpar();
             }
         }
 
@@ -66,8 +83,8 @@ public class JwtCookieAuthFilter extends OncePerRequestFilter {
     }
 
     private String extrairTokenCookie(HttpServletRequest request) {
-        if (request.getCookies() == null) return null;        
-        
+        if (request.getCookies() == null) return null;
+
         return Arrays.stream(request.getCookies())
                 .filter(c -> AuthCookieFactory.NOME_COOKIE.equals(c.getName()))
                 .map(Cookie::getValue)

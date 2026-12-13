@@ -1,7 +1,10 @@
 package br.com.tech.service;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
 
@@ -51,13 +54,34 @@ public class JwtService {
                 .getPayload();
     }
 
+    public Claims tokenExpirado(String token) {
+        Claims claims = extrairClaims(token);
+
+        if (claims.getExpiration() == null || !claims.getExpiration().after(new Date())) {
+            throw new JwtException("Token expirado");
+        }
+
+        return claims;
+    }
+
     public String extrairIdentificador(String token) {
         return extrairClaims(token).getSubject();
     }
 
-    @SuppressWarnings("unchecked")
     public Set<String> extrairRoles(String token) {
-        return (Set<String>) extrairClaims(token).get("roles", Set.class);
+        return extrairRoles(extrairClaims(token));
+    }
+
+    public Set<String> extrairRoles(Claims claims) {
+        Object rolesClaim = claims.get("roles");
+
+        if (rolesClaim instanceof Collection<?> roles) {
+            return roles.stream()
+                    .map(Object::toString)
+                    .collect(Collectors.toSet());
+        }
+
+        return Collections.emptySet();
     }
 
     public boolean tokenValido(String token) {
