@@ -4,6 +4,7 @@ import { Paginator } from "primereact/paginator";
 import { Toast } from "primereact/toast";
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
+import { OverlayPanel } from "primereact/overlaypanel";
 
 import { useAxios } from "../../../hooks/useAxios";
 
@@ -30,15 +31,16 @@ export default function ListagemJogos() {
 
     const [mostrarOverlay, setMostrarOverlay] = useState(false);
 
-    const toast = useRef(null);    
+    const toast = useRef(null);
+    const dicaMenuRef = useRef(null);
 
-// --------------------------------------- Effect's --------------------------------------------
+    // --------------------------------------- Effect's --------------------------------------------
     useEffect(() => {
         buscarPaginacaoJogos(numeroAtualPagina, quantidadeJogosPorPagina);
     }, []);
 
 
-// ---------------------------------------- Funções --------------------------------------------    
+    // ---------------------------------------- Funções --------------------------------------------    
     const buscarPaginacaoJogos = (pagina, quantidade) => {
         setMostrarOverlay(true);
 
@@ -79,14 +81,14 @@ export default function ListagemJogos() {
             })
     }
 
-    const pesquisarJogo = (nomeJogo, numeroPagina=1, quantidadePagina=20) => {
+    const pesquisarJogo = (nomeJogo, numeroPagina = 1, quantidadePagina = 20) => {
         setModoPesquisa(true);
 
         setMostrarOverlay(true);
 
         get(`/jogos/nome?jogo=${nomeJogo}&numero-pagina=${numeroPagina}&quantidade-pagina=${quantidadePagina}`)
             .then((response) => {
-                if (response.status === 200) {                    
+                if (response.status === 200) {
                     const jogosPaginacao = response.data;
 
                     let { total, jogos, numeroPagina, quantidadePagina, totalPaginas } = jogosPaginacao;
@@ -127,7 +129,7 @@ export default function ListagemJogos() {
 
     const sairModoPesquisa = () => {
         setNomeJogoPesquisa("");
-        
+
         setModoPesquisa(false);
 
         buscarPaginacaoJogos(1, 20);
@@ -139,12 +141,12 @@ export default function ListagemJogos() {
             left: 0,
             behavior: "smooth"
         });
-        
+
         const numeroProximaPagina = event.page + 1;
 
         const quantidadeJogosPorPagina = event.rows;
 
-        if(modoPesquisa) {
+        if (modoPesquisa) {
             pesquisarJogo(nomeJogoPesquisa, numeroProximaPagina, quantidadeJogosPorPagina);
 
         } else {
@@ -153,14 +155,14 @@ export default function ListagemJogos() {
     }
 
 
-// ----------------------------------------- Renderização -----------------------------------------------------
+    // ----------------------------------------- Renderização -----------------------------------------------------
     return (
         <div className={styles.stage}>
-            <NavBar/>
+            <NavBar />
 
-            <Toast ref={toast}/>
+            <Toast ref={toast} />
 
-            <Overlay isVisivel={mostrarOverlay}/>
+            <Overlay isVisivel={mostrarOverlay} />
 
             <div id="container-root-form" className={styles.brandContent}>
                 <div id="sub-container-form" style={{ padding: "2rem 2rem" }}>
@@ -168,11 +170,11 @@ export default function ListagemJogos() {
                         onSubmit={(e) => {
                             e.preventDefault();
                             pesquisarJogo(nomeJogoPesquisa);
-                        }} 
+                        }}
                     >
                         <div className={styles.searchInputContainer}>
                             <i className={`pi pi-search ${styles.searchIcon}`}></i>
-            
+
                             <InputText
                                 id="nome-jogo"
                                 value={nomeJogoPesquisa}
@@ -181,7 +183,7 @@ export default function ListagemJogos() {
                                 required
                             />
                         </div>
-            
+
                         <Button type="submit" size="small" className={styles.searchButton}>
                             <i className="pi pi-search"></i> Pesquisar
                         </Button>
@@ -201,22 +203,41 @@ export default function ListagemJogos() {
                         </span>
 
                         <span className={styles.statValue}>
-                            { new Intl.NumberFormat("pt-BR").format(totalJogos) }
+                            {new Intl.NumberFormat("pt-BR").format(totalJogos)}
                         </span>
                     </li>
                 </ul>
             </div>
 
-            <div id="container-numero-pagina" className={styles.cardHeader} style={{ marginLeft: 35 }}>
+            <div id="container-numero-pagina" className={styles.cardHeader}>
                 <p className={styles.cardSubtitle}>
-                    Página { numeroAtualPagina < totalPaginas ? numeroAtualPagina : totalPaginas } de { totalPaginas }
+                    Página {numeroAtualPagina < totalPaginas ? numeroAtualPagina : totalPaginas} de {totalPaginas}
                 </p>
+
+                <Button
+                    type="button"
+                    icon="pi pi-question-circle"
+                    rounded
+                    text
+                    severity="success"
+                    size="small"
+                    className={styles.hintButton}
+                    onClick={(e) => dicaMenuRef.current.toggle(e)}
+                    tooltipOptions={{ position: "left" }}
+                    aria-label="Como adicionar jogo às coleções"
+                />
+
+                <OverlayPanel ref={dicaMenuRef} className={styles.hintOverlayPanel}>
+                    <p className={styles.hintOverlayText}>
+                        Clique com o <strong>botão direito</strong> do mouse em qualquer jogo para abrir o menu de coleções.
+                    </p>
+                </OverlayPanel>
             </div>
 
             {/* Painel de Listagem e Paginação (Direita) */}
             <div id="container-root-cards-paginacao" className={styles.formPanel}>
                 <div id="container-cards-jogos">
-                    <CardInfoJogo jogos={jogos}/>
+                    <CardInfoJogo jogos={jogos} />
                 </div>
 
                 <div id="container-paginacao" className={styles.paginatorWrapper}>

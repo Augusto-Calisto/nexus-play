@@ -35,7 +35,8 @@
     border-bottom: 1px solid var(--border-subtle);
 }
 
-.orbGlowOne, .orbGlowTwo {
+.orbGlowOne,
+.orbGlowTwo {
     position: absolute;
     border-radius: 50%;
     filter: blur(90px);
@@ -69,8 +70,13 @@
 }
 
 @keyframes scan {
-    0% { top: 0%; }
-    100% { top: 100%; }
+    0% {
+        top: 0%;
+    }
+
+    100% {
+        top: 100%;
+    }
 }
 
 .searchWrapper {
@@ -97,7 +103,8 @@
     color: var(--text-primary, #e9ebf5);
     font-family: "Inter", sans-serif;
     font-size: 0.9375rem;
-    padding: 0.7rem 0.85rem 0.7rem 2.5rem; /* Espaço para o ícone à esquerda */
+    padding: 0.7rem 0.85rem 0.7rem 2.5rem;
+    /* Espaço para o ícone à esquerda */
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -234,7 +241,47 @@
 }
 
 .cardHeader {
-    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto 1.25rem;
+    padding: 0 2rem;
+}
+
+.hintButton:global(.p-button) {
+    color: cyan !important;
+    width: 2rem;
+    height: 2rem;
+}
+
+.hintButton:global(.p-button:hover) {
+    color: var(--text-primary) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.hintOverlayPanel:global(.p-overlaypanel) {
+    background: #121624 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 10px !important;
+    color: #e9ebf5 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55) !important;
+    max-width: 280px;
+}
+
+.hintOverlayPanel:global(.p-overlaypanel)::before,
+.hintOverlayPanel:global(.p-overlaypanel)::after {
+    border-bottom-color: #121624 !important;
+}
+
+.hintOverlayText {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: #cbd5e1;
 }
 
 .cardTitle {
@@ -343,8 +390,14 @@
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 768px) {
-    .brandPanel, .formPanel {
+
+    .brandPanel,
+    .formPanel {
         padding: 2rem 1.5rem;
+    }
+
+    .cardHeader {
+        padding: 0 1.5rem;
     }
 
     .statList {
