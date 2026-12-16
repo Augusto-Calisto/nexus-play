@@ -8,6 +8,8 @@ import { Toast } from "primereact/toast";
 import { useAuth } from "../../../../context/AuthContext";
 import { useAxios } from "../../../../hooks/useAxios";
 
+import { aplicarFallbackImagem, otimizarUrlImagem } from "../../../../utils/imagemJogo";
+
 import semImagem from "../../../../assets/sem-imagem.png";
 import styles from "./MenuContextoColecoes.module.css";
 
@@ -217,9 +219,12 @@ const MenuContextoColecoes = forwardRef(({ onFecharMenu }, ref) => {
                 {jogoSelecionado ? (
                     <div className={styles.jogoPreview}>
                         <img
-                            src={jogoSelecionado.urlImagem || semImagem}
+                            src={otimizarUrlImagem(jogoSelecionado.urlImagem, "card") || semImagem}
                             alt={jogoSelecionado.nome}
                             className={styles.jogoImagem}
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => aplicarFallbackImagem(e, jogoSelecionado.urlImagem, semImagem)}
                         />
 
                         <div className={styles.jogoInfo}>

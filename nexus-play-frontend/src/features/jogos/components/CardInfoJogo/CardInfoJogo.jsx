@@ -3,6 +3,8 @@ import React, { useRef, useState } from "react";
 import ModalInfoJogo from "../ModalInfoJogo/ModalInfoJogo";
 import MenuContextoColecoes from "../MenuContextoColecoes/MenuContextoColecoes";
 
+import { aplicarFallbackImagem, otimizarUrlImagem } from "../../../../utils/imagemJogo";
+
 import semImagem from "../../../../assets/sem-imagem.png";
 import styles from "./CardInfoJogo.module.css";
 
@@ -54,15 +56,18 @@ export default function CardInfoJogo({ jogos }) {
                     <div onClick={() => abrirModalInfoJogo(jogo)} onContextMenu={(e) => abrirMenuContexto(e, jogo.id)} id={jogo.id} key={jogo.id} className={styles.gameCard}>
                         <div className={styles.gameImageContainer}>
                             <img
-                                src={jogo.urlImagem || semImagem}
+                                src={otimizarUrlImagem(jogo.urlImagem, "card") || semImagem}
                                 alt={jogo.nome}
                                 className={styles.gameImage}
+                                loading="lazy"
+                                decoding="async"
+                                onError={(e) => aplicarFallbackImagem(e, jogo.urlImagem, semImagem)}
                             />
                         </div>
 
                         <div className={styles.gameInfo}>
                             <h3 className={styles.gameName} title={jogo.nome}>
-                                { jogo.nome }
+                                {jogo.nome}
                             </h3>
                         </div>
                     </div>

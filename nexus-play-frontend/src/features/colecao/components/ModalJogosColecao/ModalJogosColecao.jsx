@@ -8,6 +8,8 @@ import ModalInfoJogo from "../../../jogos/components/ModalInfoJogo/ModalInfoJogo
 
 import { useAxios } from "../../../../hooks/useAxios";
 
+import { aplicarFallbackImagem, otimizarUrlImagem } from "../../../../utils/imagemJogo";
+
 import semImagem from "../../../../assets/sem-imagem.png";
 import styles from "./ModalJogosColecao.module.css";
 
@@ -124,9 +126,12 @@ export default function ModalJogosColecao({ modalVisivel = false, colecao = null
                             <div key={jogo.id} className={styles.jogoCard} onClick={() => abrirModalInfoJogo(jogo)} title="Clique para ver detalhes do jogo">
                                 <div className={styles.jogoImagemContainer}>
                                     <img
-                                        src={jogo.urlImagem || semImagem}
+                                        src={otimizarUrlImagem(jogo.urlImagem, "card") || semImagem}
                                         alt={jogo.nome}
                                         className={styles.jogoImagem}
+                                        loading="lazy"
+                                        decoding="async"
+                                        onError={(e) => aplicarFallbackImagem(e, jogo.urlImagem, semImagem)}
                                     />
                                 </div>
 

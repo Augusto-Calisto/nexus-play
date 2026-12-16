@@ -3,12 +3,14 @@ import React, { useState } from "react";
 import { Dialog } from "primereact/dialog";
 import { Divider } from "primereact/divider";
 
+import { aplicarFallbackImagem, otimizarUrlImagem } from "../../../../utils/imagemJogo";
+
 import jogoSemImagem from "../../../../assets/sem-imagem.png";
 import styles from "./ModalInfoJogo.module.css";
 
-export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado }) {
+export default function ModalInfoJogo({ modalVisivel = false, jogo, onModalFechado }) {
     const [activeTab, setActiveTab] = useState("overview");
-    
+
     if (!modalVisivel || !jogo) return null;
 
     return (
@@ -24,9 +26,11 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                 {/* Banner Superior com urlImagem e informações principais */}
                 <div className={styles.modalBanner}>
                     <img
-                        src={jogo.urlImagem || jogoSemImagem}
+                        src={otimizarUrlImagem(jogo.urlImagem, "banner") || jogoSemImagem}
                         alt={jogo.nome}
                         className={styles.bannerImage}
+                        decoding="async"
+                        onError={(e) => aplicarFallbackImagem(e, jogo.urlImagem, jogoSemImagem)}
                     />
 
                     <div className={styles.bannerGradient}></div>
@@ -37,11 +41,11 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
 
                     <div className={styles.bannerHeaderInfo}>
                         <span className={styles.badge}>
-                            ID: #{ jogo.id }
+                            ID: #{jogo.id}
                         </span>
 
                         <h2 className={styles.modalGameTitle}>
-                            { jogo.nome }
+                            {jogo.nome}
                         </h2>
 
                         {jogo.urlWebsite && (
@@ -84,7 +88,7 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                                 <span className={styles.label}>// DESCRIÇÃO (description)</span>
 
                                 <p className={styles.synopsisText}>
-                                    { jogo.descricao }
+                                    {jogo.descricao}
                                 </p>
                             </div>
 
@@ -95,64 +99,64 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                                     </span>
 
                                     <span className={styles.statBoxValue}>
-                                        ★ { jogo.mediaGeral } / 10
+                                        ★ {jogo.mediaGeral} / 10
                                     </span>
                                 </div>
-                                
+
                                 <div className={styles.statBox} style={{ gridColumn: "span 2" }}>
                                     <span className={styles.statBoxLabel}>
                                         TEMPO DE JOGO (playtime)
                                     </span>
 
                                     <span className={styles.statBoxValue}>
-                                        { jogo.tempo }h
+                                        {jogo.tempo}h
                                     </span>
                                 </div>
-                                
+
                                 <div className={styles.statBox} style={{ gridColumn: "span 2" }}>
                                     <span className={styles.statBoxLabel}>
                                         LANÇAMENTO (released)
                                     </span>
 
                                     <span className={styles.statBoxValueAccent}>
-                                        { jogo.dataLancamento }
+                                        {jogo.dataLancamento}
                                     </span>
                                 </div>
-                                
+
                                 <div className={styles.statBox} style={{ gridColumn: "span 2" }}>
                                     <span className={styles.statBoxLabel}>
                                         CONQUISTAS
                                     </span>
 
                                     <span className={styles.statBoxValue}>
-                                        { jogo.totalConquistas }
+                                        {jogo.totalConquistas}
                                     </span>
                                 </div>
-                                
+
                                 <div className={styles.statBox} style={{ gridColumn: "span 2" }}>
                                     <span className={styles.statBoxLabel}>
                                         QUANTIDADE AVALIAÇÃO
                                     </span>
 
                                     <span className={styles.statBoxValue}>
-                                        { jogo.quantidadeAvaliacao.toLocaleString() } votos
+                                        {jogo.quantidadeAvaliacao.toLocaleString()} votos
                                     </span>
                                 </div>
                             </div>
 
                             <div className={styles.field}>
                                 <span className={styles.label}>// GÊNEROS (genres) & MODOS (tags)</span>
-                                
+
                                 <div className={styles.tagsContainer}>
                                     {jogo.generos?.map((g, idx) => (
                                         <span key={`gen-${idx}`} className={styles.tagBadge}>
-                                            Gênero: { g.nome }
+                                            Gênero: {g.nome}
                                         </span>
                                     ))}
-                                    
+
                                     {jogo.modos?.map((m, idx) => (
                                         <span key={`mod-${idx}`} className={`${styles.tagBadge} ${styles.tagBadgeSecondary}`}>
-                                            Modo: { m.nome }
+                                            Modo: {m.nome}
                                         </span>
                                     ))}
                                 </div>
@@ -160,11 +164,11 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
 
                             <div className={styles.field}>
                                 <span className={styles.label}>// PLATAFORMAS (platforms)</span>
-                                
+
                                 <div className={styles.tagsContainer}>
                                     {jogo.plataformas?.map((p, idx) => (
                                         <span key={`plat-${idx}`} className={styles.specBadge}>
-                                            { p.plataforma.nome }
+                                            {p.plataforma.nome}
                                         </span>
                                     ))}
                                 </div>
@@ -181,11 +185,11 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                                     </span>
 
                                     <span className={styles.specValue}>
-                                        { jogo.desenvolvedores.map(d => d.nome).join(", ") }
+                                        {jogo.desenvolvedores.map(d => d.nome).join(", ")}
                                     </span>
                                 </div>
                             )}
-                            
+
                             {jogo.publicadores && (
                                 <div className={styles.specItem}>
                                     <span className={styles.specLabel}>
@@ -193,7 +197,7 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                                     </span>
 
                                     <span className={styles.specValue}>
-                                        { jogo.publicadores?.map(pub => pub.nome).join(", ") }
+                                        {jogo.publicadores?.map(pub => pub.nome).join(", ")}
                                     </span>
                                 </div>
                             )}
@@ -203,9 +207,9 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                                     <span className={styles.specLabel}>
                                         FORNECEDORAS / LOJAS (stores)
                                     </span>
-                                    
+
                                     <span className={styles.specValueSuccess}>
-                                        • { jogo.fornecedoras?.map(f => f.loja.nome).join(" • ") }
+                                        • {jogo.fornecedoras?.map(f => f.loja.nome).join(" • ")}
                                     </span>
                                 </div>
                             )}
@@ -223,10 +227,13 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                                     {jogo.imagens?.map((img, idx) => (
                                         <div key={`img-${idx}`} className={styles.screenshotCard}>
                                             <img
-                                                src={img.url}
+                                                src={otimizarUrlImagem(img.url, "card") || jogoSemImagem}
                                                 alt={`Screenshot ${idx}`}
                                                 className={styles.screenshotImg}
                                                 title={`Imagem-${idx}`}
+                                                loading="lazy"
+                                                decoding="async"
+                                                onError={(e) => aplicarFallbackImagem(e, img.url, jogoSemImagem)}
                                             />
                                         </div>
                                     ))}
@@ -237,7 +244,7 @@ export default function ModalInfoJogo({ modalVisivel=false, jogo, onModalFechado
                         </div>
                     )}
 
-                    <Divider className={styles.divider}/>
+                    <Divider className={styles.divider} />
 
                     {/* Ações do Rodapé */}
                     <div className={styles.modalFooterActions}>
