@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -24,6 +26,8 @@ import br.com.tech.service.UsuarioService;
 
 @Component
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
+	private static final Logger log = LoggerFactory.getLogger(OAuth2LoginSuccessHandler.class);
+
 	private final UsuarioService usuarioService;
 	private final JwtService jwtService;
 	private final AuthCookieFactory authCookieFactory;
@@ -57,6 +61,8 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         ResponseCookie cookie = authCookieFactory.criar(jwt);
         
 		response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+		log.info("Login OAuth2 concluído com sucesso para '{}'", email);
 
         response.sendRedirect(frontEndUrl + "/oauth-callback");  // redireciona sem NENHUM dado sensível na URL
     }

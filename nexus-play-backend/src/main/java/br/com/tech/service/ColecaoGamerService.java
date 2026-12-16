@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -20,6 +22,8 @@ import br.com.tech.repository.UsuarioRepository;
 
 @Service
 public class ColecaoGamerService {
+	private static final Logger log = LoggerFactory.getLogger(ColecaoGamerService.class);
+
 	private final ColecaoGamerRepository colecaoGamerRepository;
 	private final UsuarioRepository usuarioRepository;
 
@@ -29,32 +33,48 @@ public class ColecaoGamerService {
 	}
 	
 	public Page<ColecaoGamer> buscarColecoesGamerUsuario(String usuarioId, Pageable pageable) {
+		log.debug("Buscando coleções do usuário id={} (página={}, tamanho={})", usuarioId, pageable.getPageNumber(), pageable.getPageSize());
+		
 		return colecaoGamerRepository.buscarColecoesUsuarioId(usuarioId, pageable);
 	}
 	
 	public List<ColecaoGamer> buscarColecaoGamerPertenceJogoIdDoUsuarioId(int idJogo, String idUsuario) {
+		log.debug("Buscando coleções do usuário id={} que contêm o jogo id={}", idUsuario, idJogo);
+		
 		return colecaoGamerRepository.buscarColecoesGamerContemJogoIdUsuarioId(idJogo, idUsuario);
 	}
 
 	@Transactional(readOnly = true)
 	public List<JogoDTO> buscarJogosPorColecaoId(int colecaoId) {
+		log.info("Buscando jogos da coleção id={}", colecaoId);
+		
 		ColecaoGamer colecaoGamer = colecaoGamerRepository.findById(colecaoId).orElseThrow();
 
-		return colecaoGamer.getJogos()
+		List<JogoDTO> jogos = colecaoGamer.getJogos()
 					.stream()
 					.map(JogoMapper::toDTO)
 					.toList();
+
+		log.debug("Encontrados {} jogo(s) na coleção id={}", jogos.size(), colecaoId);
+		
+		return jogos;
 	}
 	
 	public ColecaoGamer persistirColecao(PersistirColecaoGamer persistirColecao) {
 		ColecaoGamer colecaoGamer = new ColecaoGamer();
 		
-		if (persistirColecao.idColecao() > 0) {
+		boolean isAlteracao = persistirColecao.idColecao() > 0;
+		
+		if (isAlteracao) {
 			colecaoGamer.setId(persistirColecao.idColecao());
 			
 			Optional<Usuario> optional = usuarioRepository.findById(persistirColecao.idUsuario());
 			
-			Usuario usuario = optional.orElseThrow(() -> new UsernameNotFoundException("Usuario não encontrado"));
+			Usuario usuario = optional.orElseThrow(() -> {
+				log.warn("Tentativa de alterar coleção id={} com usuário inexistente id={}", persistirColecao.idColecao(), persistirColecao.idUsuario());
+				
+				return new UsernameNotFoundException("Usuario não encontrado");
+			});
 			
 			colecaoGamer.setUsuario(usuario);
 			
@@ -70,10 +90,21 @@ public class ColecaoGamerService {
 		
 		colecaoGamer.setDescricao(persistirColecao.descricao());
 		
-		return colecaoGamerRepository.save(colecaoGamer);
+		ColecaoGamer colecaoSalva = colecaoGamerRepository.save(colecaoGamer);
+
+		if (isAlteracao) {
+			log.info("Coleção alterada com sucesso: id={}, nome='{}', usuarioId={}", colecaoSalva.getId(), colecaoSalva.getNome(), persistirColecao.idUsuario());
+		
+		} else {
+			log.info("Coleção cadastrada com sucesso: id={}, nome='{}', usuarioId={}", colecaoSalva.getId(), colecaoSalva.getNome(), persistirColecao.idUsuario());
+		}
+
+		return colecaoSalva;
 	}
 	
 	public void excluirColecaoGamerId(int colecaoId) {
-        colecaoGamerRepository.deleteById(colecaoId);
+		log.info("Excluindo coleção id={}", colecaoId);
+        
+		colecaoGamerRepository.deleteById(colecaoId);
 	}
 }

@@ -6,6 +6,8 @@ import java.util.Optional;
 
 import br.com.tech.dto.request.AdicionarJogoColecoesRequest;
 import br.com.tech.mapper.JogoMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +19,8 @@ import br.com.tech.repository.JogoRepository;
 
 @Service
 public class JogoService {
+    private static final Logger log = LoggerFactory.getLogger(JogoService.class);
+
     private final JogoRepository jogoRepository;
     private final ColecaoGamerRepository colecaoGamerRepository;
 
@@ -38,6 +42,8 @@ public class JogoService {
 
         if (optional.isEmpty()) {
             jogo = jogoRepository.saveAndFlush(jogo);
+            
+            log.info("Jogo cadastrado no banco: id={}, nome='{}'", jogo.getId(), jogo.getNome());
 
         } else {
             jogo = optional.get();
@@ -54,6 +60,8 @@ public class JogoService {
                 ColecaoGamer colecaoGamerSalva = colecaoGamerRepository.saveAndFlush(colecao);
 
                 colecoesGamer.add(colecaoGamerSalva);
+
+                log.info("Jogo id={} adicionado à coleção id={} (usuarioId={})", jogo.getId(), idColecaoGamer, dto.idUsuario());
             }
         }
 
@@ -75,6 +83,8 @@ public class JogoService {
                 colecao.getJogos().removeIf((jogo) -> jogo.getId() == jogoId);
 
                 colecaoGamerRepository.saveAndFlush(colecao);
+
+                log.info("Jogo id={} removido da coleção id={} (usuarioId={})", jogoId, colecao.getId(), idUsuario);
             }
 
         } else {
@@ -91,6 +101,8 @@ public class JogoService {
 
                         colecaoGamerRepository.saveAndFlush(colecaoGamer);
 
+                        log.info("Jogo id={} adicionado à coleção id={} (usuarioId={})", jogoId, colecaoGamer.getId(), idUsuario);
+
                     } else {
                         boolean colecaoFoiSelecionada = idColecoesGamerSelecionados.contains(colecaoGamer.getId());
 
@@ -99,6 +111,8 @@ public class JogoService {
 
                             if (removeuJogo) {
                                 colecaoGamerRepository.saveAndFlush(colecaoGamer);
+
+                                log.info("Jogo id={} removido da coleção id={} (usuarioId={})", jogoId, colecaoGamer.getId(), idUsuario);
                             }
                         }
                     }

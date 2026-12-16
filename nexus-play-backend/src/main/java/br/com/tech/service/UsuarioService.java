@@ -10,6 +10,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
@@ -30,6 +32,8 @@ import br.com.tech.repository.UsuarioRepository;
 
 @Service
 public class UsuarioService implements UserDetailsService, AuthenticationSuccessHandler {
+	private static final Logger log = LoggerFactory.getLogger(UsuarioService.class);
+
 	private final UsuarioRepository usuarioRepository;
 	private final RegraRepository regraRepository;
 	private final JwtService jwtService;
@@ -57,15 +61,21 @@ public class UsuarioService implements UserDetailsService, AuthenticationSuccess
 		ResponseCookie cookie = cookieFactory.criar(jwt);
 		
 		response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+		log.info("Token JWT emitido com sucesso para o usuário '{}'", usuario.getEmail());
 	}
 
 	@Override
 	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+		log.debug("Buscando usuário pelo email '{}'", username);
+		
 		Optional<Usuario> optional = usuarioRepository.findByEmail(username);
 		
 		if(optional.isPresent()) {
 			return optional.get();
 		}
+		
+		log.warn("Usuário não encontrado para o email '{}'", username);
 		
 		throw new UsernameNotFoundException("Usuario e/ou senha inválidos");
 	}
@@ -74,6 +84,8 @@ public class UsuarioService implements UserDetailsService, AuthenticationSuccess
 		String username = cadastroUsuario.username();
 		
 		String email = cadastroUsuario.email().toLowerCase();
+
+		log.info("Iniciando cadastro de novo usuário: username='{}', email='{}'", username, email);
 		
 		Optional<Usuario> optionalUsuario = usuarioRepository.findByUsernameOrEmail(username, email);
 		
@@ -89,6 +101,8 @@ public class UsuarioService implements UserDetailsService, AuthenticationSuccess
 				mensagemErro = "Email '" + email + "' já existe. Utilize outro email";
 			}
 			
+			log.warn("Cadastro rejeitado para username='{}', email='{}': {}", username, email, mensagemErro);
+			
 			throw new UsuarioExistenteException(mensagemErro);
 		}
 		
@@ -98,10 +112,18 @@ public class UsuarioService implements UserDetailsService, AuthenticationSuccess
 		
 		Optional<Regra> optionalRegra = regraRepository.findByNome("ROLE_USUARIO_LOCAL");
 		
-		Regra regra = optionalRegra.orElseThrow(() -> new RegraNaoExisteException("Regra 'ROLE_USUARIO_LOCAL' não existe"));
+		Regra regra = optionalRegra.orElseThrow(() -> {
+			log.error("Regra padrão 'ROLE_USUARIO_LOCAL' não encontrada no banco de dados");
+			
+			return new RegraNaoExisteException("Regra 'ROLE_USUARIO_LOCAL' não existe");
+		});
 						
 		Usuario usuario = new Usuario(nome, username, email, senhaCriptografada, List.of(regra));
 					
-		return usuarioRepository.saveAndFlush(usuario);
+		Usuario usuarioSalvo = usuarioRepository.saveAndFlush(usuario);
+		
+		log.info("Usuário cadastrado com sucesso: id={}, username='{}', email='{}'", usuarioSalvo.getId(), usuarioSalvo.getUsername(), usuarioSalvo.getEmail());
+
+		return usuarioSalvo;
 	}
 }

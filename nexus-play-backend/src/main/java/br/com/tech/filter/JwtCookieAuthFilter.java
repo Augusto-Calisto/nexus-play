@@ -11,6 +11,8 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -26,6 +28,8 @@ import io.jsonwebtoken.Claims;
 
 @Component
 public class JwtCookieAuthFilter extends OncePerRequestFilter {
+    private static final Logger log = LoggerFactory.getLogger(JwtCookieAuthFilter.class);
+
     private final JwtService jwtService;
     private final AuthCookieFactory authCookieFactory;
 
@@ -72,6 +76,8 @@ public class JwtCookieAuthFilter extends OncePerRequestFilter {
 
                 } catch (Exception e) {
                     SecurityContextHolder.clearContext();
+
+                    log.warn("Token JWT inválido ou expirado na requisição {} {}: {}", request.getMethod(), request.getRequestURI(), e.getMessage());
 
                     // Token inválido/expirado: limpa o cookie e segue sem autenticar (endpoint protegido devolve 401)
                     response.addHeader(HttpHeaders.SET_COOKIE, authCookieFactory.limpar().toString());
